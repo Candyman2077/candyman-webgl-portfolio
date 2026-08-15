@@ -1,0 +1,12 @@
+[Unit]
+Description=Portfolio access report email (candyman.asia)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/portfolio-access-report.env
+ExecStart=/usr/bin/python3 /opt/portfolio/access_report.py
+Nice=10
+# 只读日志、写无敏感状态
+PrivateTmp=true

@@ -1,0 +1,60 @@
+# candyman.asia — Caddy 2.x 配置示例
+# 用途：根域名托管本作品集静态站 (Vite build → dist/)
+# 保留：/clash/* → mihomo 控制台（与现有服务器一致）
+#
+# 用法（服务器上）：
+#   1. 备份：cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date +%Y%m%d%H%M%S)
+#   2. 合并本文件到 /etc/caddy/Caddyfile（按你现有结构粘贴/替换根域名站点块）
+#   3. caddy validate --config /etc/caddy/Caddyfile
+#   4. systemctl reload caddy
+#
+# 站点根目录默认：/var/www/portfolio
+# 证书：Caddy 自动 Let's Encrypt（与现网一致）
+
+candyman.asia, www.candyman.asia {
+	# www → apex（保留 path + query）
+	@www host www.candyman.asia
+	redir @www https://candyman.asia{uri} permanent
+
+	encode gzip zstd
+
+	# ---- Clash / mihomo（保留现有入口）----
+	# 简写：/clash → UI
+	redir /clash /clash/ui/ 308
+
+	# 去掉 /clash 前缀后转发到本机 9090
+	handle_path /clash/* {
+		reverse_proxy 127.0.0.1:9090
+	}
+
+	# ---- 作品集静态站 ----
+	handle {
+		root * /var/www/portfolio
+
+		# 真实文件优先（privacy.html / legal.html / assets / fonts）
+		# 其余 SPA 路由回退 index.html
+		try_files {path} /index.html
+
+		file_server
+
+		# 静态资源长缓存（Vite 带 hash 的文件）
+		@hashed path_regexp hashed /assets/.+\.[a-f0-9]{8,}\.
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+		# HTML 不长缓存，便于发版
+		@html path *.html /
+		header @html Cache-Control "public, max-age=0, must-revalidate"
+	}
+
+	# 安全头（按需可再收紧）
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# 若后续要嵌跨域资源再调 CSP
+	}
+
+	log {
+		output file /var/log/caddy/candyman.asia.log
+		format console
+	}
+}

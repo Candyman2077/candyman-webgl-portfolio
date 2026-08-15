@@ -1,0 +1,36 @@
+# 服务器上使用：只拉起已构建好的镜像（勿在服务器 docker compose build）
+#
+# 本机：
+#   docker build -t portfolio:latest .
+#   docker save portfolio:latest | gzip > portfolio-image.tar.gz
+#   scp portfolio-image.tar.gz root@服务器:/root/
+#
+# 服务器：
+#   gunzip -c portfolio-image.tar.gz | docker load
+#   cd /opt/portfolio && docker compose up -d
+#
+# Caddy 反代：reverse_proxy 127.0.0.1:8088
+
+services:
+  portfolio:
+    image: portfolio:latest
+    container_name: portfolio
+    restart: unless-stopped
+    ports:
+      # 仅本机，由 Caddy 对外提供 443
+      - "127.0.0.1:8088:80"
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.50
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,mode=1777
+      - /var/run:uid=101,gid=101,mode=1777
+      - /tmp:uid=101,gid=101,mode=1777

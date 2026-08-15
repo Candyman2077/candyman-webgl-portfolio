@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily portfolio access report at 09:00 Asia/Shanghai
+
+[Timer]
+# 每天早上 9 点（服务器时区请设为 Asia/Shanghai，或改成 UTC 等价时间）
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+Unit=portfolio-access-report.service
+
+[Install]
+WantedBy=timers.target

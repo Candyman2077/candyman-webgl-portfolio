@@ -1,0 +1,30 @@
+# candyman.asia — 作品集用 Docker(Nginx:8088) + 保留 Clash
+# 与 deploy/Caddyfile.example 的差异：根站点 reverse_proxy 到容器，而不是 file_server
+
+candyman.asia, www.candyman.asia {
+	@www host www.candyman.asia
+	redir @www https://candyman.asia{uri} permanent
+
+	encode gzip zstd
+
+	# ---- Clash / mihomo（保留）----
+	redir /clash /clash/ui/ 308
+	handle_path /clash/* {
+		reverse_proxy 127.0.0.1:9090
+	}
+
+	# ---- 作品集容器 ----
+	handle {
+		reverse_proxy 127.0.0.1:8088
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	log {
+		output file /var/log/caddy/candyman.asia.log
+		format console
+	}
+}

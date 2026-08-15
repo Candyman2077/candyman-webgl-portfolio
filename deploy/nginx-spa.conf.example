@@ -1,0 +1,24 @@
+# 可选：若不用 Caddy 直接托管，而用本机 Nginx 反代，可参考本配置。
+# 当前服务器主入口是 Caddy，一般不需要 Nginx。
+
+server {
+    listen 127.0.0.1:8088;
+    server_name _;
+
+    root /var/www/portfolio;
+    index index.html;
+
+    # 真实文件优先，其余走 SPA
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|svg|webp|woff2|glb|ogg|mp3)$ {
+        expires 30d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    location = /privacy.html { try_files $uri =404; }
+    location = /legal.html { try_files $uri =404; }
+}
