@@ -4,8 +4,11 @@ import type { Locale } from "../../i18n/types";
 export const projectIds = [
   "flotation",
   "logiflow",
-  "symbol-society",
+  "IIkagen",
   "budgetmatch-sim",
+  "crownlands",
+  "digital-ring",
+  "emo",
 ] as const;
 
 function simplifyModules(glob: Record<string, any>) {

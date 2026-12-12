@@ -2,7 +2,7 @@ import type { ProjectContent } from "../../types";
 
 /**
  * BudgetMatch-Sim
- * 预算约束下的智能购物组合推荐 Agent（开发中）
+ * 预算约束下的智能购物组合推荐 Agent（现已公开，持续开发中）
  * GitHub: https://github.com/ACMYuechen/BudgetMatch-Sim
  */
 export default {
@@ -10,13 +10,13 @@ export default {
   theme: "dark",
   tags: ["go", "gozero", "eino", "mcp", "grpc", "postgresql", "redis", "docker"],
   videoBorder: false,
-  live: "https://github.com/ACMYuechen/BudgetMatch-Sim",
-  liveLabel: "View on GitHub",
+  live: "http://51.79.164.39:8080/",
+  liveLabel: "在线体验（临时地址）",
   source: "#architecture",
   sourceLabel: "View Architecture",
   sourceExternal: false,
   description:
-    "预算约束下的智能购物组合推荐 Agent。<br/><br/>基于 Go 微服务架构开发的智能购物组合推荐系统。在用户给定预算、购物需求和商品数量限制后，由 Agent 调用商城工具获取候选商品，并结合规则与策略引擎，生成满足严格预算约束的个性化商品组合方案。<br/><br/>我主要负责 Agent 模块的设计与开发，包括 Eino ReAct Agent 编排、MCP 工具接入、推荐策略执行以及规则降级机制。<br/><br/><strong>🟡 项目状态：正在开发中</strong> — 当前已完成基础微服务架构、Agent RPC 服务、Eino ReAct 编排、MCP 工具接入及规则降级框架；推荐策略、商品数据与前端交互仍在持续迭代。<br/><br/><em>Public Repository · Active Development。页面展示内容可能会随着项目开发进度更新。</em>",
+    "预算约束下的智能购物组合推荐 Agent。<br/><br/>基于 Go 微服务架构开发的智能购物组合推荐系统。在用户给定预算、购物需求和商品数量限制后，由 Agent 调用商城工具获取候选商品，并结合规则与策略引擎，生成满足严格预算约束的个性化商品组合方案。<br/><br/>我主要负责 Agent 模块的设计与开发，包括 Eino ReAct Agent 编排、MCP 工具接入、推荐策略执行以及规则降级机制。<br/><br/><strong>🟢 项目状态：现已公开，仍在开发中</strong> — 当前已完成基础微服务架构、Agent RPC 服务、Eino ReAct 编排、MCP 工具接入及规则降级框架；推荐策略、商品数据与前端交互仍在持续迭代。<br/><br/><strong>在线体验：</strong><a href=\"http://51.79.164.39:8080/\" target=\"_blank\" rel=\"noreferrer\">http://51.79.164.39:8080/ ↗</a>（项目已上线；域名尚未备案，当前使用临时 IP 地址访问）。<br/><br/><em>GitHub：<a href=\"https://github.com/ACMYuechen/BudgetMatch-Sim\" target=\"_blank\" rel=\"noreferrer\">ACMYuechen/BudgetMatch-Sim ↗</a> · Active Development。页面展示内容可能会随着项目开发进度更新。</em>",
   components: [
     {
       type: "text",
@@ -107,6 +107,42 @@ export default {
     {
       type: "list",
       props: {
+        title: "05 · 会话式推荐工作区",
+        size: "md",
+        items: [
+          "推荐接口支持 <code>conversation_id</code> 与 <code>turn_id</code>，用户可以围绕同一购物目标连续追问，而不是每次从零开始。",
+          "同步推荐与 SSE 流式推荐共享鉴权和会话语义；前端支持会话列表、轮次历史、刷新恢复与删除。",
+          "重复提交同一 <code>turn_id</code> 会直接恢复已保存结果；如果请求内容被篡改，则返回冲突错误，避免重复调用模型。",
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
+        title: "06 · 可靠性与并发边界",
+        size: "md",
+        items: [
+          "推荐服务不接受客户端伪造的 <code>user_id</code>，统一从认证拦截器获取身份，并由 HTTP 网关与 SSE 入口共同执行登录校验。",
+          "同一会话的执行与删除分别使用 PostgreSQL advisory lock、Redis 分布式锁和 InMemory 服务内锁，降低并发写入和历史恢复冲突。",
+          "对系统提示、当前请求和历史上下文设置严格的近似 token 上限；超限时返回可修正的 400 错误，不让请求静默失控。",
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
+        title: "07 · 可验证的工程实践",
+        size: "md",
+        items: [
+          "仓库包含 App API、Admin API、RPC 服务、数据库迁移、Docker Compose 和接口文档，能够从基础设施启动到接口验收形成完整链路。",
+          "Agent 相关单元测试、前端 TypeScript / ESLint / Vite production build 已纳入开发验证；PostgreSQL 集成测试支持通过 DSN 显式启用。",
+          "项目最后一轮公开开发记录（2026-08-12）聚焦会话记忆、轮次幂等、错误传输和前端历史恢复，当前仍在持续迭代。",
+        ],
+      },
+    },
+    {
+      type: "list",
+      props: {
         title: "技术栈",
         size: "md",
         items: [
@@ -122,10 +158,11 @@ export default {
         title: "开发状态",
         size: "md",
         items: [
-          "<strong>项目状态：正在开发中</strong>（非已上线 / 非生产环境）",
+          "<strong>项目状态：现已公开，仍在开发中</strong>（非已上线 / 非生产环境）",
           "已完成：基础微服务架构、Agent RPC、Eino ReAct 编排、MCP 工具接入、规则降级框架",
           "迭代中：推荐策略、商品数据、前端交互",
-          "仓库：Public Repository · Active Development",
+          "在线体验：<a href=\"http://51.79.164.39:8080/\" target=\"_blank\" rel=\"noreferrer\">http://51.79.164.39:8080/ ↗</a>（域名尚未备案，当前使用临时 IP 地址）",
+          "仓库：<a href=\"https://github.com/ACMYuechen/BudgetMatch-Sim\" target=\"_blank\" rel=\"noreferrer\">GitHub · ACMYuechen/BudgetMatch-Sim ↗</a> · Active Development",
         ],
       },
     },

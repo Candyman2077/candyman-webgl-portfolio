@@ -11,6 +11,7 @@ import { isFeatureEnabled } from "../../../utils/features";
 import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
+const loadedVibePreviews = ref<ProjectPreview[]>([]);
 
 const emit = defineEmits<{
   (e: "loaded", previews: ProjectPreview[]): void;
@@ -22,6 +23,7 @@ const loadPreviews = async () => {
   if (!func) return;
   const module = await func();
   loadedPreviews.value = module.default;
+  loadedVibePreviews.value = module.vibePreviews ?? [];
   emit("loaded", module.default);
 };
 
@@ -44,6 +46,17 @@ onMounted(loadPreviews);
       <div class="projects-cards">
         <PreviewCard v-for="preview in loadedPreviews" :key="preview.title" :preview="preview" />
         <PreviewCard v-if="isFeatureEnabled('startProject')" />
+      </div>
+    </div>
+    <div v-if="loadedVibePreviews.length" class="grid">
+      <div class="projects-vibe-title">
+        <Banner class="projects-vibe-title-banner" copy="VIBE CODING" size="sm" animated />
+        <h3 class="projects-vibe-title-copy">小项目</h3>
+      </div>
+    </div>
+    <div v-if="loadedVibePreviews.length" class="grid">
+      <div class="projects-vibe-cards">
+        <PreviewCard v-for="preview in loadedVibePreviews" :key="preview.title" :preview="preview" />
       </div>
     </div>
   </div>
@@ -134,7 +147,8 @@ onMounted(loadPreviews);
     }
   }
 
-  &-cards {
+  &-cards,
+  &-vibe-cards {
     max-width: 100%;
     flex: 1;
     grid-column: 1 / span 12;
@@ -153,6 +167,46 @@ onMounted(loadPreviews);
 
     @include mixins.mq("xl") {
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    }
+  }
+
+  &-vibe-title {
+    position: relative;
+    padding-top: var(--space-md);
+    grid-column: 1 / 13;
+
+    @include mixins.mq("md") {
+      grid-column: 1 / 10;
+    }
+
+    @include mixins.mq("lg") {
+      grid-column: 3 / 8;
+    }
+
+    &-copy {
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      font-size: var(--font-size-title-md);
+
+      @include mixins.mq("sm") {
+        font-size: var(--font-size-title-lg);
+      }
+
+      @include mixins.mq("xl") {
+        font-size: var(--font-size-title-xl);
+      }
+    }
+
+    &-banner {
+      position: absolute;
+      top: 0;
+      left: -8px;
+      transform: translate(0, -20%) rotate(-4deg);
+
+      @include mixins.mq("lg") {
+        left: -16px;
+        transform: translate(0, -20%) rotate(-6deg);
+      }
     }
   }
 }
