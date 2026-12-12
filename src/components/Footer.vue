@@ -38,7 +38,7 @@ const { withSocial = true } = defineProps<Props>();
       <div class="footer-top">
         <Social v-if="withSocial" />
         <div class="footer-top-links">
-          <div class="footer-top-links-legal">
+          <div class="footer-top-links-legal" v-glass="{ radius: 999, blur: 10, strength: 0.5 }">
             <Clickable renderAs="div">
               <Link
                 href="/privacy.html"
@@ -155,7 +155,23 @@ const { withSocial = true } = defineProps<Props>();
       &-legal {
         display: flex;
         flex-direction: row;
+        align-items: center;
         gap: var(--space-md);
+        padding: 6px 14px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.14);
+        background-image: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.24),
+          rgba(255, 255, 255, 0) 52%,
+          rgba(45, 42, 36, 0.04)
+        );
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+          inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.55),
+          inset 0 0 10px rgba(255, 255, 255, 0.14),
+          inset 0 -1px 0 rgba(45, 42, 36, 0.1),
+          0 8px 22px -14px rgba(45, 42, 36, 0.5);
       }
 
       @include mixins.mq("md") {

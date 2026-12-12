@@ -80,6 +80,7 @@ const classNames = computed(() => {
         'header-logo-clickable': scrolledPastHeroVisible,
         'children-unclickable': true,
       }"
+      v-glass="{ radius: 14, blur: 10, strength: 0.55 }"
       @click="handleLogoClick"
       data-sound="click"
       data-hoversound="hover"
@@ -183,6 +184,23 @@ const classNames = computed(() => {
     transition: color 0.2s ease-in-out;
     opacity: var(--scrolled);
     pointer-events: none;
+    position: relative;
+    padding: 5px;
+    margin: -5px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.14);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24),
+      rgba(255, 255, 255, 0) 52%,
+      rgba(45, 42, 36, 0.04)
+    );
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+      inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.55),
+      inset 0 0 10px rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(45, 42, 36, 0.1),
+      0 8px 22px -14px rgba(45, 42, 36, 0.5);
 
     &-clickable {
       pointer-events: all;

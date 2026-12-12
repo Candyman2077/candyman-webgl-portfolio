@@ -12,7 +12,7 @@ import ButtonRound from "./ButtonRound.vue";
 import { social } from "../content/social";
 
 const props = defineProps<{
-  variant?: "theme" | "background";
+  variant?: "theme" | "background" | "glass";
 }>();
 
 const icons = {
@@ -69,7 +69,8 @@ const copyWechat = async (id: string) => {
       >
         <ButtonRound
           renderAs="div"
-          :variant="props.variant ?? 'theme'"
+          :variant="props.variant ?? 'glass'"
+          v-glass="{ radius: 22, blur: 10, strength: 0.5 }"
           class="children-unclickable"
         >
           <component :is="icons[item.name]" />
@@ -87,7 +88,8 @@ const copyWechat = async (id: string) => {
       >
         <ButtonRound
           renderAs="div"
-          :variant="props.variant ?? 'theme'"
+          :variant="props.variant ?? 'glass'"
+          v-glass="{ radius: 22, blur: 10, strength: 0.5 }"
           class="children-unclickable"
           data-hoversound="hover"
         >

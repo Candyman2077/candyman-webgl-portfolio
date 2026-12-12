@@ -21,7 +21,7 @@ onUnmounted(() => {
   <div class="contact grid" ref="contactElement">
     <div class="contact-content">
       <h2 class="contact-title" v-html="t('lets-work-together')"></h2>
-      <Social variant="background" />
+      <Social variant="glass" />
     </div>
   </div>
 </template>
