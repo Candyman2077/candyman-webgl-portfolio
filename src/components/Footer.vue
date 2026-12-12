@@ -5,6 +5,7 @@ import Clickable from "./Clickable.vue";
 import NotchSection from "./NotchSection.vue";
 import { t } from "../i18n/utils/translate";
 import ButtonRound from "./ButtonRound.vue";
+import { computed, ref } from "vue";
 import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
 
@@ -15,6 +16,31 @@ interface Props {
 const handleBackToTop = () => {
   if (!lenis.value) return;
   lenis.value.scrollTo(0);
+};
+
+const legalRef = ref<HTMLElement | null>(null);
+const knob = ref({ x: 0, width: 0, visible: false });
+
+const knobStyle = computed(() => ({
+  "--knob-x": `${knob.value.x}px`,
+  "--knob-w": `${knob.value.width}px`,
+  opacity: knob.value.visible ? 1 : 0,
+}));
+
+const moveKnob = (event: Event) => {
+  const host = legalRef.value;
+  if (!host) return;
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  const hostRect = host.getBoundingClientRect();
+  knob.value = {
+    x: rect.left - hostRect.left - 6,
+    width: rect.width + 12,
+    visible: true,
+  };
+};
+
+const hideKnob = () => {
+  knob.value = { ...knob.value, visible: false };
 };
 
 const { withSocial = true } = defineProps<Props>();
@@ -38,8 +64,19 @@ const { withSocial = true } = defineProps<Props>();
       <div class="footer-top">
         <Social v-if="withSocial" />
         <div class="footer-top-links">
-          <div class="footer-top-links-legal" v-glass="{ radius: 999, blur: 10, strength: 0.5 }">
-            <Clickable renderAs="div">
+          <div
+            class="footer-top-links-legal"
+            ref="legalRef"
+            v-glass="{ radius: 999, blur: 10, strength: 0.5 }"
+          >
+            <div class="footer-top-links-knob" :style="knobStyle" aria-hidden="true"></div>
+            <Clickable
+              renderAs="div"
+              @pointerenter="moveKnob"
+              @pointerleave="hideKnob"
+              @focusin="moveKnob"
+              @focusout="hideKnob"
+            >
               <Link
                 href="/privacy.html"
                 class="footer-link"
@@ -50,7 +87,13 @@ const { withSocial = true } = defineProps<Props>();
                 >{{ t("privacy") }}</Link
               >
             </Clickable>
-            <Clickable renderAs="div">
+            <Clickable
+              renderAs="div"
+              @pointerenter="moveKnob"
+              @pointerleave="hideKnob"
+              @focusin="moveKnob"
+              @focusout="hideKnob"
+            >
               <Link
                 href="/legal.html"
                 class="footer-link children-unclickable"
@@ -153,6 +196,7 @@ const { withSocial = true } = defineProps<Props>();
       gap: var(--space-md);
 
       &-legal {
+        position: relative;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -172,6 +216,45 @@ const { withSocial = true } = defineProps<Props>();
           inset 0 0 10px rgba(255, 255, 255, 0.14),
           inset 0 -1px 0 rgba(45, 42, 36, 0.1),
           0 8px 22px -14px rgba(45, 42, 36, 0.5);
+
+        .footer-top-links-knob {
+          position: absolute;
+          top: 4px;
+          bottom: 4px;
+          left: 0;
+          z-index: 0;
+          width: var(--knob-w, 0px);
+          transform: translateX(var(--knob-x, 0px));
+          border-radius: 999px;
+          background-color: rgba(255, 255, 255, 0.55);
+          background-image: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.7),
+            rgba(255, 255, 255, 0.24)
+          );
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -1px 0 rgba(45, 42, 36, 0.06),
+            0 2px 8px -3px rgba(45, 42, 36, 0.45);
+          pointer-events: none;
+          transition:
+            transform 0.45s cubic-bezier(0.3, 1.35, 0.55, 1),
+            width 0.28s ease,
+            opacity 0.18s ease;
+        }
+
+        .clickable {
+          position: relative;
+          z-index: 1;
+
+          &::after {
+            display: none;
+          }
+
+          &.clickable:hover {
+            color: var(--color-text-400);
+          }
+        }
       }
 
       @include mixins.mq("md") {

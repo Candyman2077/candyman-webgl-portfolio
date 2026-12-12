@@ -1,5 +1,20 @@
 import { resources } from "../../../utils/resources";
-import { Mesh, Vector3, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
+import {
+  Mesh,
+  Vector3,
+  Euler,
+  Group,
+  ShaderMaterial,
+  LinearSRGBColorSpace,
+  TorusGeometry,
+  CylinderGeometry,
+  CircleGeometry,
+  CatmullRomCurve3,
+  TubeGeometry,
+  Color,
+} from "three";
+import progressVertex from "../../shaders/includes/avatar-progress/vertex.glsl";
+import progressFragment from "../../shaders/includes/avatar-progress/fragment.glsl";
 import { scene } from "../../core/scene";
 import { animations } from "./animations";
 import { sceneWeights, sceneWeightsInOut } from "../../../animations/scenes";
@@ -91,6 +106,61 @@ const assignMatcap = (child: Mesh): boolean => {
   return false;
 };
 
+const glassesMaterial = (color: number, opacity: number) =>
+  new ShaderMaterial({
+    transparent: true,
+    depthWrite: opacity === 1,
+    uniforms: { ...uniforms, tint: { value: new Color(color) }, opacity: { value: opacity } },
+    vertexShader: `${progressVertex}
+    void main() {
+      vModelProgress = getModelProgress(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+    fragmentShader: `${progressFragment}
+    uniform vec3 tint;
+    uniform float opacity;
+    void main() {
+      gl_FragColor = vec4(tint, opacity * getProgress());
+      #include <colorspace_fragment>
+    }`,
+  });
+
+const addGlasses = (root: Mesh) => {
+  const head = root.getObjectByName("headBone");
+  if (!head) return;
+
+  const glasses = new Group();
+  glasses.name = "avatar-glasses";
+  glasses.position.set(0.015, 0.195, 0.51);
+  head.add(glasses);
+
+  const frame = glassesMaterial(0x20212a, 1);
+  const lens = glassesMaterial(0x92cee8, 0.1);
+  const rim = new TorusGeometry(0.185, 0.016, 8, 48);
+  const glass = new CircleGeometry(0.18, 48);
+  const bridge = new Mesh(new CylinderGeometry(0.014, 0.014, 0.055, 8), frame);
+  bridge.rotation.z = Math.PI / 2;
+  bridge.position.set(0, 0.03, 0.038);
+  glasses.add(bridge);
+
+  for (const side of [-1, 1]) {
+    const eye = new Group();
+    eye.position.x = side * 0.205;
+    eye.rotation.y = side * 0.21;
+    eye.add(new Mesh(rim, frame), new Mesh(glass, lens));
+    const path = new CatmullRomCurve3([
+      new Vector3(side * 0.385, 0.025, -0.038),
+      new Vector3(side * 0.51, 0.025, -0.09),
+      new Vector3(side * 0.59, 0, -0.48),
+      new Vector3(side * 0.59, -0.08, -0.64),
+    ]);
+    glasses.add(eye, new Mesh(new TubeGeometry(path, 16, 0.014, 8), frame));
+  }
+  glasses.traverse((part) => {
+    if (part instanceof Mesh) part.renderOrder = part.material === lens ? 27 : 26;
+  });
+};
+
 const setupMesh = () => {
   if (mesh) return;
   const resource = resources.items["avatar-model"];
@@ -135,6 +205,7 @@ const setupMesh = () => {
   if (brain) {
     mesh.remove(brain);
   }
+  addGlasses(mesh);
 
   mesh.rotation.z = 0;
   mesh.visible = true;

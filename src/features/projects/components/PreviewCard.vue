@@ -48,6 +48,7 @@ onUnmounted(() => {
 <template>
   <Link
     class="preview-card children-unclickable"
+    v-glass="{ radius: 24, blur: 14, strength: 0.34, chroma: 0 }"
     :to="`/project/${props.preview.slug}`"
     :aria-label="t('switch-to-project', { project: props.preview.title })"
     data-cursor="arrow"
@@ -74,7 +75,7 @@ onUnmounted(() => {
         <Notch class="preview-card-notch preview-card-notch-right" />
       </div>
     </div>
-    <div class="preview-card-content" v-glass="{ radius: 16, blur: 16, strength: 0.3, chroma: 0 }">
+    <div class="preview-card-content">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ props.preview.title }}</h3>
         <p class="preview-card-description">{{ props.preview.description }}</p>
@@ -85,6 +86,7 @@ onUnmounted(() => {
   <Link
     v-else
     class="preview-card children-unclickable"
+    v-glass="{ radius: 24, blur: 14, strength: 0.34, chroma: 0 }"
     data-cursor="arrow-external"
     data-hoversound="hover"
     external
@@ -93,7 +95,7 @@ onUnmounted(() => {
     <div class="preview-card-top preview-card-top-empty">
       <Plus class="preview-card-top-empty-icon" />
     </div>
-    <div class="preview-card-content" v-glass="{ radius: 16, blur: 16, strength: 0.3, chroma: 0 }">
+    <div class="preview-card-content">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ t("start-a-new-project") }}</h3>
       </div>
@@ -105,18 +107,36 @@ onUnmounted(() => {
 .preview-card {
   --hover: 0;
   position: relative;
+  display: block;
+  padding: 12px;
   border-radius: var(--radius-xl);
   z-index: var(--z-index-layout);
+  background-color: rgba(255, 255, 255, 0.18);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.06) 48%,
+    rgba(45, 42, 36, 0.04)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 14px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(45, 42, 36, 0.1),
+    0 20px 44px -30px rgba(45, 42, 36, 0.55);
+  transition:
+    background-color 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
 
   &::after {
     content: "";
     position: absolute;
-    top: -8px;
-    left: -8px;
-    width: calc(100% + 16px);
-    height: calc(100% + 16px);
-    background-color: var(--color-grayscale-400);
-    border-radius: var(--radius-xl);
+    top: -6px;
+    left: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+    background-color: rgba(45, 42, 36, 0.06);
+    border-radius: calc(var(--radius-xl) + 6px);
     z-index: -1;
     opacity: 0;
     pointer-events: none;
@@ -134,26 +154,10 @@ onUnmounted(() => {
   }
 
   &-content {
-    position: relative;
-    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    padding: var(--space-sm) var(--space-md) var(--space-sm);
-    margin: calc(var(--space-md) * -1) var(--space-sm) 0;
-    border-radius: var(--radius-lg);
-    background-color: rgba(255, 255, 255, 0.42);
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.4),
-      rgba(255, 255, 255, 0.12) 55%,
-      rgba(255, 255, 255, 0.04)
-    );
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.42),
-      inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.75),
-      inset 0 -1px 0 rgba(45, 42, 36, 0.08),
-      0 14px 32px -20px rgba(45, 42, 36, 0.55);
+    padding: var(--space-sm) var(--space-xs) var(--space-xxs);
   }
 
   &-overlay {

@@ -45,20 +45,10 @@ const handleClick = (event: MouseEvent) => {
 
 <template>
   <component
-    v-if="props.external"
     :is="props.renderAs || 'a'"
-    :href="props.href || props.to"
-    target="_blank"
-    rel="noopener noreferrer"
-    v-bind="attrs"
-  >
-    <slot></slot>
-  </component>
-
-  <component
-    v-else
-    :is="props.renderAs || 'a'"
-    :href="resolvedTo"
+    :href="props.external ? props.href || props.to : resolvedTo"
+    :target="props.external ? '_blank' : undefined"
+    :rel="props.external ? 'noopener noreferrer' : undefined"
     @click="handleClick"
     v-bind="attrs"
   >
