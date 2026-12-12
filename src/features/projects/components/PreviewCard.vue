@@ -74,7 +74,7 @@ onUnmounted(() => {
         <Notch class="preview-card-notch preview-card-notch-right" />
       </div>
     </div>
-    <div class="preview-card-content">
+    <div class="preview-card-content" v-glass="{ radius: 16, blur: 16, strength: 0.3, chroma: 0 }">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ props.preview.title }}</h3>
         <p class="preview-card-description">{{ props.preview.description }}</p>
@@ -93,7 +93,7 @@ onUnmounted(() => {
     <div class="preview-card-top preview-card-top-empty">
       <Plus class="preview-card-top-empty-icon" />
     </div>
-    <div class="preview-card-content">
+    <div class="preview-card-content" v-glass="{ radius: 16, blur: 16, strength: 0.3, chroma: 0 }">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ t("start-a-new-project") }}</h3>
       </div>
@@ -134,10 +134,26 @@ onUnmounted(() => {
   }
 
   &-content {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    padding-top: var(--space-xs);
+    padding: var(--space-sm) var(--space-md) var(--space-sm);
+    margin: calc(var(--space-md) * -1) var(--space-sm) 0;
+    border-radius: var(--radius-lg);
+    background-color: rgba(255, 255, 255, 0.42);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.4),
+      rgba(255, 255, 255, 0.12) 55%,
+      rgba(255, 255, 255, 0.04)
+    );
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+      inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -1px 0 rgba(45, 42, 36, 0.08),
+      0 14px 32px -20px rgba(45, 42, 36, 0.55);
   }
 
   &-overlay {
