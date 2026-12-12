@@ -22,6 +22,8 @@ export interface GlassOptions {
   strength?: number;
   /** Chromatic fringe scale in px. Set 0 to disable the extra passes. */
   chroma?: number;
+  /** Set false for large surfaces: frosted blur only, no displacement filter. */
+  lens?: boolean;
 }
 
 const NS = "http://www.w3.org/2000/svg";
@@ -37,6 +39,7 @@ type Entry = {
   height: number;
   options: Required<GlassOptions>;
   visible: boolean;
+  lens: boolean;
 };
 
 const registry = new WeakMap<HTMLElement, Entry>();
@@ -73,7 +76,7 @@ function buildMap(width: number, height: number, radius: number, softness: numbe
 </svg>`;
 }
 
-function createEntry(id: string, chroma: number): Entry {
+function createEntry(id: string, chroma: number, lens: boolean): Entry {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("width", "0");
   svg.setAttribute("height", "0");
@@ -147,8 +150,9 @@ function createEntry(id: string, chroma: number): Entry {
     id,
     width: 0,
     height: 0,
-    options: { radius: 999, blur: 8, strength: 0.42, chroma: 2 },
+    options: { radius: 999, blur: 8, strength: 0.42, chroma: 2, lens: true },
     visible: true,
+    lens,
   } as Entry;
 }
 
@@ -168,6 +172,11 @@ function render(el: HTMLElement, entry: Entry, options: Required<GlassOptions>) 
       : options.radius;
   const softness = clamp(Math.min(width, height) * 0.06, 2, 28);
   const strength = clamp(Math.min(width, height) * options.strength, 6, 148);
+
+  if (!entry.lens) {
+    paint(el, entry, options);
+    return;
+  }
 
   const href = `data:image/svg+xml;utf8,${encodeURIComponent(
     buildMap(width, height, radius, softness),
@@ -193,8 +202,9 @@ function paint(el: HTMLElement, entry: Entry, options: Required<GlassOptions>) {
     el.style.removeProperty("-webkit-backdrop-filter");
     return;
   }
-  el.style.backdropFilter = `url(#${entry.id}) blur(${options.blur}px) saturate(1.6) brightness(1.03)`;
-  el.style.setProperty("-webkit-backdrop-filter", `blur(${options.blur}px) saturate(1.6) brightness(1.03)`);
+  const blur = `blur(${options.blur}px) saturate(1.6) brightness(1.03)`;
+  el.style.backdropFilter = entry.lens ? `url(#${entry.id}) ${blur}` : blur;
+  el.style.setProperty("-webkit-backdrop-filter", blur);
 }
 
 function resolve(binding: { value?: GlassOptions }): Required<GlassOptions> {
@@ -204,6 +214,7 @@ function resolve(binding: { value?: GlassOptions }): Required<GlassOptions> {
     blur: value.blur ?? 8,
     strength: value.strength ?? 0.42,
     chroma: value.chroma ?? 2,
+    lens: value.lens ?? true,
   };
 }
 
@@ -211,7 +222,7 @@ export const vGlass: Directive<HTMLElement, GlassOptions | undefined> = {
   mounted(el, binding) {
     const options = resolve(binding);
     const id = uid();
-    const entry = createEntry(id, options.chroma);
+    const entry = createEntry(id, options.chroma, options.lens);
     registry.set(el, entry);
 
     el.dataset.glass = "on";
@@ -229,13 +240,15 @@ export const vGlass: Directive<HTMLElement, GlassOptions | undefined> = {
         if (visible === entry.visible) return;
         entry.visible = visible;
         if (visible) {
-          entry.width = 0;
+          // Reuse the cached lens map: rebuilding it on every entry costs a
+          // full data-URI encode plus a filter re-raster mid-scroll.
           render(el, entry, entry.options);
+          paint(el, entry, entry.options);
         } else {
           paint(el, entry, entry.options);
         }
       },
-      { rootMargin: "120px" },
+      { rootMargin: "240px" },
     );
     entry.visibility.observe(el);
   },

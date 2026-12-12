@@ -48,7 +48,6 @@ onUnmounted(() => {
 <template>
   <Link
     class="preview-card children-unclickable"
-    v-glass="{ radius: 24, blur: 14, strength: 0.34, chroma: 0 }"
     :to="`/project/${props.preview.slug}`"
     :aria-label="t('switch-to-project', { project: props.preview.title })"
     data-cursor="arrow"
@@ -86,7 +85,6 @@ onUnmounted(() => {
   <Link
     v-else
     class="preview-card children-unclickable"
-    v-glass="{ radius: 24, blur: 14, strength: 0.34, chroma: 0 }"
     data-cursor="arrow-external"
     data-hoversound="hover"
     external
