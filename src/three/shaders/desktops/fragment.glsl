@@ -15,5 +15,5 @@ void main() {
 
     color = mix(color, messageColor, vMessageIntensity * messageColor.a * uMessageIntensity);
 
-    gl_FragColor = vec4(color.rgb, 1.0);
+    gl_FragColor = vec4(color.rgb * 1.06 + vec3(0.004, 0.012, 0.024), 1.0);
 }

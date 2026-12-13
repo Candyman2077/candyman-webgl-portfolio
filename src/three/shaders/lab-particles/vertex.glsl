@@ -70,5 +70,5 @@ void main() {
   float alpha = fadeIn * fadeOut;
 
   vColor = color;
-  vAlpha = alpha * 0.3;
+  vAlpha = alpha * (0.46 + 0.16 * sin(uTime * 1.5 + noiseOffset.x));
 }

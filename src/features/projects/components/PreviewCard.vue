@@ -260,6 +260,8 @@ onUnmounted(() => {
   }
 
   &-copys {
+    gap: 6px;
+    line-height: 1.35;
     display: flex;
     flex-direction: column;
   }
@@ -272,7 +274,8 @@ onUnmounted(() => {
 
   &-description {
     font-size: var(--font-size-md);
-    color: var(--color-text-300);
+    color: #60584f;
+    line-height: 1.55;
     font-weight: 500;
   }
 }

@@ -6,7 +6,7 @@ import { resources } from "../../../utils/resources";
 let plane: Mesh | null = null;
 
 const START_Y = -0.2;
-const END_Y = 4.5;
+const END_Y = 4.95;
 const FADE_IN_START = 0.2;
 const FADE_IN_END = 0.3;
 const FADE_OUT_START = 0.7;

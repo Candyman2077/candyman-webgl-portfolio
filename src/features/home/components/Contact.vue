@@ -40,6 +40,7 @@ onUnmounted(() => {
   }
 
   &-content {
+    container-type: inline-size;
     position: relative;
     padding-top: var(--space-md);
     grid-column: 1 / 13;
@@ -65,15 +66,8 @@ onUnmounted(() => {
   &-title {
     font-weight: 900;
     letter-spacing: 0.02em;
-    font-size: var(--font-size-title-md);
-
-    @include mixins.mq("sm") {
-      font-size: var(--font-size-title-lg);
-    }
-
-    @include mixins.mq("xl") {
-      font-size: var(--font-size-title-xl);
-    }
+    font-size: min(15.8cqi, var(--font-size-title-xl));
+    line-height: 1.16;
   }
 }
 </style>

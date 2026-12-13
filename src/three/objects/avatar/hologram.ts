@@ -84,8 +84,38 @@ const setupMesh = () => {
   transform.add(mesh);
 };
 
+// Both rigs share accessory geometry. Only the materials and bone parents differ.
+const attachDetails = (source: Mesh) => {
+  if (!skeleton || !material) return;
+  const frame = getHologramMaterial().clone();
+  frame.uniforms = hologramUniforms;
+  frame.defines = { FRAME: 1 };
+  for (const name of ["headBone", "spine2Bone"]) {
+    const target = skeleton.getBoneByName(name);
+    const bone = source.getObjectByName(name);
+    if (!target || !bone) continue;
+    for (const child of bone.children) {
+      if (!(child instanceof Mesh || child instanceof Group)) continue;
+      const copy = child.clone();
+      copy.traverse((part) => {
+        if (!(part instanceof Mesh)) return;
+        // Let the face show through the lenses.
+        if (part.geometry.type === "CircleGeometry") part.visible = false;
+        part.material = child.name === "avatar-glasses" ? frame : getHologramMaterial();
+        part.renderOrder = 23;
+      });
+      target.add(copy);
+    }
+  }
+};
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const tick = () => {
-  hologramUniforms.uTime.value = gsap.ticker.time;
+  const time = reducedMotion.matches ? 0 : gsap.ticker.time;
+  hologramUniforms.uTime.value = time;
+  // Keep both silhouettes aligned until the scan has finished.
+  transform.rotation.y = Math.sin(time * 0.42) * 0.72 * Math.max(0, aboutProgress.value * 25 - 24);
   //hologramUniforms.uProgress.value = sceneWeightsInOut.about.in * 1.1 - 0.1;
   hologramUniforms.uProgress.value = aboutProgress.value * 1.1 - 0.1;
 
@@ -104,6 +134,7 @@ const destroy = () => {
 
 export const avatarHologram = {
   init,
+  attachDetails,
   destroy,
   getMesh: () => mesh,
   getMaterial: () => material,

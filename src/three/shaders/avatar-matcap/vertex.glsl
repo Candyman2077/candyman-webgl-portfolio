@@ -1,3 +1,5 @@
+attribute vec3 garment;
+varying vec3 vCloth;
 #include <skinning_pars_vertex>
 #include ../includes/avatar-progress/vertex.glsl;
 
@@ -21,6 +23,7 @@ void main() {
 
     vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
     vViewPosition = viewPosition.xyz;
+    vCloth = garment;
     vNormal = skinnedNormal.xyz;
 
     vModelProgress = getModelProgress(transformed);

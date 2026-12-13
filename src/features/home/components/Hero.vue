@@ -104,17 +104,32 @@ import AppearingText from "../../../components/AppearingText.vue";
   &-banner {
     position: absolute;
     bottom: 0;
-    right: -16px;
+    width: max-content;
+    white-space: nowrap;
+    left: 50%;
+    translate: -50% 0;
+
+    :deep(.banner-copy) {
+      font-size: clamp(15px, 4.6vw, 24px);
+      text-transform: none;
+      line-height: 1.25;
+    }
+
+    @include mixins.landscape {
+      left: 0;
+      translate: none;
+      :deep(.banner-copy) {
+        font-size: clamp(15px, 1.7vw, 32px);
+      }
+    }
     z-index: 10;
-    transform: rotate(-5deg) translate(0, 65%);
+    transform: rotate(-5deg) translate(0, 88%);
 
     @include mixins.mq("sm") {
-      right: -24px;
-      transform: rotate(-5deg) translate(0, 70%);
+      transform: rotate(-5deg) translate(0, 88%);
     }
 
     @include mixins.mq("lg") {
-      right: -32px;
       transform: rotate(-5deg) translate(0, 80%);
     }
   }

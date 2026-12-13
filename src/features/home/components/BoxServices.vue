@@ -125,6 +125,15 @@ const SERVICES_DE = [
   { name: "RabbitMQ · ES · etcd" },
 ] as const satisfies { name: string }[];
 
+const icons = [
+  "M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16",
+  "M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6",
+  "M11 3Q10 11 3 12q7 1 8 9 1-8 8-9-7-1-8-9z M19 2v6m-3-3h6",
+  "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
+  "M3 4h18v16H3z M7 9l3 3-3 3m6 0h4",
+  "M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4M5 16v-4h14v4",
+];
+
 const services = computed(() => {
   return locale.value === "en" ? SERVICES_EN : SERVICES_DE;
 });
@@ -144,14 +153,17 @@ const services = computed(() => {
         </div>
         <div class="box-services-list">
           <div class="box-services-list-item" v-for="(service, index) in services" :key="service.name">
-            <p class="box-services-list-item-name">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+              <path :d="icons[index]" />
+            </svg>
+            <div class="box-services-list-item-name">
               <AppearingText
                 :text="service.name"
                 :steps="1"
                 :duration="0.35"
                 @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0.15 + index * 0.1)"
               />
-            </p>
+            </div>
           </div>
         </div>
       </div>
@@ -244,19 +256,13 @@ const services = computed(() => {
 
     &-item {
       display: flex;
-      flex-direction: column;
-      padding-left: 18px;
-      position: relative;
+      align-items: center;
+      gap: 0.55em;
 
-      &::before {
-        content: "";
-        position: absolute;
-        left: 2px;
-        top: 6px;
-        width: 4px;
-        height: 4px;
-        background-color: var(--color-text-cyan-400);
-        border-radius: 50%;
+      svg {
+        width: 1em;
+        flex: none;
+        color: #74ebff;
       }
 
       &-name {

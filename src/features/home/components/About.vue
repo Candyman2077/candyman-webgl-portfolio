@@ -108,4 +108,21 @@ watchEffect((onInvalidate) => {
     width: calc(100% - var(--space-outer) * 2);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .about-content :deep(:is(.box-details, .box-description, .box-services)::before) {
+    height: 2px;
+    border: none;
+    background: linear-gradient(90deg, transparent, white, transparent) -100% 0 / 50% 100% no-repeat var(--color-cyan-400);
+    animation: signal 3s ease-in-out infinite;
+  }
+
+  .about-services :deep(.box-services::before) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes signal {
+  0% { background-position: -100% 0; }
+  70%, 100% { background-position: 200% 0; }
+}
 </style>

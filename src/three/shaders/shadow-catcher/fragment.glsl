@@ -7,7 +7,7 @@ uniform vec3 uColorShadow;
 void main() {
     vec4 shadow = texture2D(uTexture, vUv);
 
-    float intensity = shadow.r;
+    float intensity = pow(shadow.r, 1.18);
 
     vec3 color = mix(uColorShadow.rgb, uColorBackground.rgb, intensity);
 

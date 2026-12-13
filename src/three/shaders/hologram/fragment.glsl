@@ -35,6 +35,18 @@ void main() {
     float lineStrength = 1.0 - smoothstep(LINE_WIDTH - FADE_WIDTH, LINE_WIDTH + FADE_WIDTH, dist);
 
     holographic += lineStrength * 2.;
+    float sweep = fract(uTime / 6.0) * 1.4 - 0.2;
+    float gap = abs(vModelProgress - sweep);
+    holographic += smoothstep(0.94, 1.0, uProgress) * (
+        0.36 * (1.0 - smoothstep(0.0, 0.009, gap)) +
+        0.10 * (1.0 - smoothstep(0.0, 0.065, gap))
+    );
+
+    #ifdef FRAME
+        holographic = max(holographic, 0.75);
+    #elif !defined(USE_SKINNING)
+        holographic *= 0.55;
+    #endif
 
     if(!gl_FrontFacing)
         holographic *= 0.4;
